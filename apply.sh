@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Copy this repo's Claude config into the live locations (~/.claude, ~/.agents).
-# Any live file that differs is backed up first, so nothing is silently lost.
+# Copy this repo's Claude config into ~/.claude and install the curated skills
+# for every agent present on this machine. Canonical live copy is
+# ~/.agents/skills; Claude / Cursor / Codex each get a symlink into their own
+# skills dir. Any live Claude file that differs is backed up first.
 # Use for first-time install on a machine, or to re-apply by hand.
 set -eo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,6 +12,21 @@ backup_if_diff() {  # $1=repo src  $2=live dst
   if [ -f "$2" ] && ! cmp -s "$1" "$2"; then
     mkdir -p "$BK"; cp "$2" "$BK/$(basename "$2")"
   fi
+}
+
+# Link each repo skill into $1 (a .../skills directory). Relative target
+# ../../.agents/skills/<name> is correct from ~/.claude/skills, ~/.cursor/skills,
+# and ~/.codex/skills. Does not delete other live skills.
+link_repo_skills() {
+  local dest="$1"
+  mkdir -p "$dest"
+  local d name
+  for d in "$REPO"/agents/skills/*/; do
+    [ -d "$d" ] || continue
+    name="$(basename "$d")"
+    ln -sfn "../../.agents/skills/$name" "$dest/$name" || \
+      echo "WARN: could not symlink $name into $dest"
+  done
 }
 
 mkdir -p "$HOME/.claude/hooks" "$HOME/.claude/skills" "$HOME/.agents/skills"
@@ -43,12 +60,25 @@ if [ -f "$ECC_DIR/scripts/hooks/gateguard-fact-force.js" ] && [ -f "$GG_PATCH" ]
   fi
 fi
 
-# Real skill files live under ~/.agents/skills; ~/.claude/skills/<name> are relative symlinks.
+# Real skill files live under ~/.agents/skills (Claude, Cursor, and current
+# Codex all read this user-level dir). No --delete: extra live skills stay.
 rsync -a "$REPO/agents/skills/" "$HOME/.agents/skills/"
-for d in "$REPO"/agents/skills/*/; do
-  name="$(basename "$d")"
-  ln -sfn "../../.agents/skills/$name" "$HOME/.claude/skills/$name"
-done
+link_repo_skills "$HOME/.claude/skills"
+
+# Cursor user-level skills: ~/.cursor/skills (also reads ~/.agents/skills).
+# Only create the skills dir when Cursor's config root already exists.
+if [ -d "$HOME/.cursor" ]; then
+  link_repo_skills "$HOME/.cursor/skills"
+  echo "linked skills into ~/.cursor/skills"
+fi
+
+# Codex official user-level path is ~/.agents/skills (installed above).
+# Also link ~/.codex/skills when Codex is present: older Codex and
+# $skill-installer still use $CODEX_HOME/skills (~/.codex/skills).
+if [ -d "$HOME/.codex" ]; then
+  link_repo_skills "$HOME/.codex/skills"
+  echo "linked skills into ~/.codex/skills"
+fi
 
 [ -d "$BK" ] && echo "backed up overwritten files -> $BK"
-echo "applied Claude config from $REPO"
+echo "applied config from $REPO"

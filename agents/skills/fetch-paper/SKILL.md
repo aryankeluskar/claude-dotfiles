@@ -42,20 +42,20 @@ For input `<url | id | title>`:
 Run from the directory that owns `refs/` and `papers/` (e.g. the project root):
 
 ```bash
-python3 ~/.claude/skills/fetch-paper/fetch_paper.py "<url | id | title>"
+python3 "$HOME/.agents/skills/fetch-paper/fetch_paper.py" "<url | id | title>"
 ```
 
 Examples:
 
 ```bash
 # By URL
-python3 ~/.claude/skills/fetch-paper/fetch_paper.py "https://arxiv.org/abs/2407.12282"
+python3 "$HOME/.agents/skills/fetch-paper/fetch_paper.py" "https://arxiv.org/abs/2407.12282"
 
 # By bare ID (version optional)
-python3 ~/.claude/skills/fetch-paper/fetch_paper.py 2510.17206
+python3 "$HOME/.agents/skills/fetch-paper/fetch_paper.py" 2510.17206
 
 # By title
-python3 ~/.claude/skills/fetch-paper/fetch_paper.py "Chip Placement with Diffusion Models"
+python3 "$HOME/.agents/skills/fetch-paper/fetch_paper.py" "Chip Placement with Diffusion Models"
 ```
 
 ### Flags
