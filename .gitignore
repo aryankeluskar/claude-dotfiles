@@ -1,4 +1,4 @@
-# This repo only holds curated, portable Claude config. The rules below are a
+# This repo only holds curated, portable agent config. The rules below are a
 # defensive backstop so secrets / machine state can never be committed by accident.
 .DS_Store
 *.log
@@ -8,6 +8,9 @@
 **/.credentials.json
 **/.git-credentials
 **/.netrc
+**/.env
+**/.env.*
+**/auth.json
 **/*-cache.json
 **/mcp-needs-auth-cache.json
 
